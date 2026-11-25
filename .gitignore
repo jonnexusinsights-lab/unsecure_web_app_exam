@@ -1,0 +1,24 @@
+# Maven & Java
+**/target/
+**/*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# Node & Angular
+**/node_modules/
+**/dist/
+**/.angular/
+.npm
+npm-debug.log*
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
+*.DS_Store
+Thumbs.db
+
+# Log files
+*.log

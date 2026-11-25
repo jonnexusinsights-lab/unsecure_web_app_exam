@@ -1,0 +1,88 @@
+<div class="container" style="max-width: 500px; margin-top: 50px;">
+  <div class="card" style="box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <span style="font-size: 40px;">🛒</span>
+      <h2 style="margin-top: 8px; color: var(--text-main); font-size: 22px;">InsecureShop Portal</h2>
+      <p style="color: var(--text-muted); font-size: 13px;">Aplicación de Comercio Electrónico para Pruebas Forenses</p>
+    </div>
+
+    <div *ngIf="errorMsg" class="alert alert-danger" style="margin-bottom: 16px;">
+      <strong>Error:</strong> {{ errorMsg }}
+    </div>
+
+    <form (ngSubmit)="onLogin()">
+      <div class="form-group">
+        <label for="username">Nombre de Usuario</label>
+        <input
+          type="text"
+          id="username"
+          class="form-control"
+          placeholder="ej. carlos.mora"
+          [(ngModel)]="username"
+          name="username"
+          required
+        />
+      </div>
+
+      <div class="form-group" style="margin-top: 16px;">
+        <label for="password">Contraseña (Texto Plano)</label>
+        <input
+          type="password"
+          id="password"
+          class="form-control"
+          placeholder="••••••••"
+          [(ngModel)]="password"
+          name="password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary"
+        style="width: 100%; margin-top: 24px; padding: 12px; font-weight: 600;"
+        [disabled]="cargando"
+      >
+        <span *ngIf="cargando">Iniciando Sesión...</span>
+        <span *ngIf="!cargando">Ingresar al Sistema</span>
+      </button>
+    </form>
+
+    <div style="margin-top: 28px; padding-top: 16px; border-top: 1px dashed var(--border);">
+      <p style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px;">
+        👥 CUENTAS DE PRUEBA PRE-SEMBRADAS:
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          style="text-align: left; font-size: 12px; justify-content: space-between; display: flex;"
+          (click)="cargarCredenciales('carlos.mora', 'ClaveSegura2026!')"
+        >
+          <span><strong>carlos.mora</strong> (Cliente 1 - ID: 1)</span>
+          <span style="color: var(--text-muted);">ClaveSegura2026!</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          style="text-align: left; font-size: 12px; justify-content: space-between; display: flex;"
+          (click)="cargarCredenciales('maria.solano', 'MariaPass2026*')"
+        >
+          <span><strong>maria.solano</strong> (Cliente 2 - ID: 2)</span>
+          <span style="color: var(--text-muted);">MariaPass2026*</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          style="text-align: left; font-size: 12px; justify-content: space-between; display: flex;"
+          (click)="cargarCredenciales('admin.tienda', 'AdminRoot2026#')"
+        >
+          <span><strong>admin.tienda</strong> (Administrador - ID: 5)</span>
+          <span style="color: var(--text-muted);">AdminRoot2026#</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

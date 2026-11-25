@@ -1,0 +1,7 @@
+package cr.ac.ucr.if0009.insecureshop.exception;
+
+public class AccesoDenegadoException extends RuntimeException {
+    public AccesoDenegadoException(String message) {
+        super(message);
+    }
+}

@@ -1,0 +1,130 @@
+<div class="container" style="margin-top: 30px; max-width: 900px;">
+  <!-- Barra de Inspección IDOR Forense -->
+  <div class="card" style="border-left: 4px solid var(--warning); background: #fffbeb;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+      <div>
+        <h3 style="font-size: 16px; color: #92400e; margin-bottom: 4px;">
+          🕵️ Módulo de Auditoría IDOR / BOLA (OWASP A01:2021)
+        </h3>
+        <p style="font-size: 12px; color: #78350f; margin-bottom: 0;">
+          Modifique libremente el ID numérico en la barra o en la URL para consultar comprobantes de otros clientes.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <label for="ordenId" style="font-size: 13px; font-weight: 600; margin-bottom: 0;">ID Orden:</label>
+        <input
+          type="number"
+          id="ordenId"
+          class="form-control"
+          style="width: 80px; padding: 4px 8px; font-size: 13px;"
+          [(ngModel)]="ordenIdInput"
+          (keyup.enter)="consultarId()"
+        />
+        <button class="btn btn-primary btn-sm" (click)="consultarId()">Consultar</button>
+      </div>
+    </div>
+
+    <!-- Accesos rápidos a órdenes pre-sembradas -->
+    <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px;">
+      <span style="color: #78350f; font-weight: 600;">Órdenes del Sistema:</span>
+      <button class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px;" (click)="cargarOrden(1)">
+        Orden #1 (carlos.mora)
+      </button>
+      <button class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px;" (click)="cargarOrden(2)">
+        Orden #2 (maria.solano)
+      </button>
+      <button class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px;" (click)="cargarOrden(3)">
+        Orden #3 (alejandro.vega)
+      </button>
+      <button class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 2px 8px;" (click)="cargarOrden(4)">
+        Orden #4 (lucia.ramirez)
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerta de Error -->
+  <div *ngIf="errorMsg" class="alert alert-danger" style="margin-bottom: 20px;">
+    <strong>Error al recuperar comprobante:</strong> {{ errorMsg }}
+  </div>
+
+  <div *ngIf="cargando" style="text-align: center; padding: 40px; color: var(--text-muted);">
+    Cargando comprobante de compra...
+  </div>
+
+  <!-- Tarjeta de Comprobante / Orden -->
+  <div *ngIf="!cargando && orden" class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge badge-success" style="font-size: 11px; margin-bottom: 6px; display: inline-block;">
+          {{ orden.estado }}
+        </span>
+        <h2 style="font-size: 22px;">Comprobante {{ orden.numeroOrden }}</h2>
+        <p style="color: var(--text-muted); font-size: 13px;">
+          Fecha de Emisión: {{ orden.fechaHora }}
+        </p>
+      </div>
+
+      <div style="text-align: right;">
+        <div style="font-size: 12px; color: var(--text-muted);">Cliente Titular:</div>
+        <div style="font-weight: 700; font-size: 15px; color: var(--text-main);">{{ orden.clienteNombre }}</div>
+        <div style="font-size: 12px; color: var(--accent); font-family: monospace;">&#64;{{ orden.clienteUsername }} (ID: {{ orden.usuarioId }})</div>
+      </div>
+    </div>
+
+    <!-- Datos de Envío -->
+    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+      <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px;">
+        📍 Dirección de Despacho Registrada
+      </h4>
+      <p style="font-size: 14px; margin-bottom: 12px; font-weight: 500;">
+        {{ orden.direccionEntrega }}
+      </p>
+
+      <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--danger); margin-bottom: 6px;">
+        ⚠️ Instrucciones y Notas de Entrega (Vector XSS Renderizado con bypassSecurityTrustHtml)
+      </h4>
+      <!-- Sink XSS Crítico -->
+      <div
+        style="padding: 12px; background: #ffffff; border: 1px solid var(--border); border-radius: 6px; min-height: 40px;"
+        [innerHTML]="notasHtmlSeguro"
+      ></div>
+    </div>
+
+    <!-- Tabla de Artículos -->
+    <h4 style="font-size: 15px; margin-bottom: 12px;">Artículos Despachados</h4>
+    <table class="table" style="margin-bottom: 20px;">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th style="text-align: center;">Cantidad</th>
+          <th style="text-align: right;">Precio Unitario</th>
+          <th style="text-align: right;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of orden.items">
+          <td><strong>{{ item.nombreProducto }}</strong></td>
+          <td style="text-align: center;">{{ item.cantidad }}</td>
+          <td style="text-align: right;">&#36;{{ item.precioUnitario }}</td>
+          <td style="text-align: right; font-weight: 600;">&#36;{{ item.subtotal }}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="text-align: right; font-weight: 700; font-size: 16px;">Total Facturado:</td>
+          <td style="text-align: right; font-weight: 800; font-size: 18px; color: var(--primary);">
+            &#36;{{ orden.total }}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 16px;">
+      <a routerLink="/catalogo" class="btn btn-secondary btn-sm">← Volver al Catálogo</a>
+      <span style="font-size: 12px; color: var(--text-muted);">
+        Registro N° {{ orden.id }} en tabla <code>ORDENES</code>
+      </span>
+    </div>
+  </div>
+</div>

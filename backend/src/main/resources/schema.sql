@@ -1,0 +1,48 @@
+DROP TABLE IF EXISTS ITEMS_ORDEN;
+DROP TABLE IF EXISTS ORDENES;
+DROP TABLE IF EXISTS PRODUCTOS;
+DROP TABLE IF EXISTS USUARIOS;
+
+CREATE TABLE USUARIOS (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    nombre_completo VARCHAR(150) NOT NULL,
+    correo VARCHAR(100) NOT NULL,
+    rol VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE PRODUCTOS (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(30) NOT NULL UNIQUE,
+    nombre VARCHAR(120) NOT NULL,
+    descripcion VARCHAR(500) NOT NULL,
+    precio DECIMAL(12,2) NOT NULL,
+    stock INT NOT NULL,
+    categoria VARCHAR(60) NOT NULL,
+    imagen_url VARCHAR(255)
+);
+
+CREATE TABLE ORDENES (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    numero_orden VARCHAR(40) NOT NULL UNIQUE,
+    usuario_id BIGINT NOT NULL,
+    total DECIMAL(12,2) NOT NULL,
+    fecha_hora TIMESTAMP NOT NULL,
+    estado VARCHAR(30) NOT NULL,
+    direccion_entrega VARCHAR(255) NOT NULL,
+    notas_entrega VARCHAR(500),
+    notas_entrega_html CLOB,
+    CONSTRAINT fk_ordenes_usuario FOREIGN KEY (usuario_id) REFERENCES USUARIOS(id)
+);
+
+CREATE TABLE ITEMS_ORDEN (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    orden_id BIGINT NOT NULL,
+    producto_id BIGINT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(12,2) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL,
+    CONSTRAINT fk_items_orden FOREIGN KEY (orden_id) REFERENCES ORDENES(id),
+    CONSTRAINT fk_items_producto FOREIGN KEY (producto_id) REFERENCES PRODUCTOS(id)
+);

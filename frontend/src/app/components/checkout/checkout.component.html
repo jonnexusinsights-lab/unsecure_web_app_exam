@@ -1,0 +1,129 @@
+<div class="container" style="margin-top: 30px; max-width: 900px;">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 style="font-size: 20px;">Finalizar Compra y Despacho</h2>
+        <p style="color: var(--text-muted); font-size: 13px;">
+          Revise los artículos seleccionados e introduzca los datos de entrega
+        </p>
+      </div>
+      <a routerLink="/catalogo" class="btn btn-secondary btn-sm">← Seguir Comprando</a>
+    </div>
+
+    <div *ngIf="errorMsg" class="alert alert-danger" style="margin-bottom: 20px;">
+      <strong>Fallo:</strong> {{ errorMsg }}
+    </div>
+
+    <!-- Items del Carrito -->
+    <div *ngIf="tiendaService.carrito().length === 0" style="text-align: center; padding: 40px; color: var(--text-muted);">
+      <p style="font-size: 16px;">El carrito de compras está vacío.</p>
+      <a routerLink="/catalogo" class="btn btn-primary" style="margin-top: 14px;">Ir al Catálogo</a>
+    </div>
+
+    <div *ngIf="tiendaService.carrito().length > 0">
+      <table class="table" style="margin-bottom: 24px;">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th style="text-align: center;">Cantidad</th>
+            <th style="text-align: right;">Precio Unit.</th>
+            <th style="text-align: right;">Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of tiendaService.carrito()">
+            <td>
+              <strong>{{ item.producto.nombre }}</strong>
+              <div style="font-size: 11px; color: var(--text-muted);">Código: {{ item.producto.codigo }}</div>
+            </td>
+            <td style="text-align: center;">{{ item.cantidad }}</td>
+            <td style="text-align: right;">&#36;{{ item.producto.precio }}</td>
+            <td style="text-align: right; font-weight: 600;">&#36;{{ item.producto.precio * item.cantidad }}</td>
+            <td style="text-align: right;">
+              <button
+                class="btn btn-secondary btn-sm"
+                style="color: var(--danger); border-color: var(--danger);"
+                (click)="tiendaService.removerDelCarrito(item.producto.id)"
+              >
+                ✕
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" style="text-align: right; font-weight: 700; font-size: 16px;">Total a Pagar:</td>
+            <td style="text-align: right; font-weight: 800; font-size: 18px; color: var(--primary);">
+              &#36;{{ tiendaService.totalCarrito() }}
+            </td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Formulario de Entrega y Vector XSS -->
+      <div style="border-top: 1px solid var(--border); padding-top: 20px;">
+        <h3 style="font-size: 16px; margin-bottom: 16px;">Datos de Envío</h3>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="direccion">Dirección Física de Entrega</label>
+          <input
+            type="text"
+            id="direccion"
+            class="form-control"
+            [(ngModel)]="direccionEntrega"
+            placeholder="Provincia, Cantón, Distrito y señas exactas..."
+            required
+          />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label for="notas" style="margin-bottom: 0;">
+              Notas de Entrega / Instrucciones Especiales (Sink XSS)
+            </label>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              style="font-size: 11px; padding: 2px 8px; color: var(--danger);"
+              (click)="aplicarVectorXss()"
+            >
+              🧪 Inyectar Vector XSS Persistente
+            </button>
+          </div>
+          <textarea
+            id="notas"
+            rows="3"
+            class="form-control"
+            [(ngModel)]="notasEntrega"
+            placeholder="Indicaciones para el mensajero (ej. código de timbre, dejar con el guarda)..."
+          ></textarea>
+          <small style="color: var(--text-muted); font-size: 11px;">
+            Advertencia forense: este texto se almacenará y renderizará en el visor de comprobantes mediante
+            <code style="color: var(--danger);">bypassSecurityTrustHtml()</code>.
+          </small>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+          <button
+            class="btn btn-secondary"
+            (click)="tiendaService.limpiarCarrito()"
+            [disabled]="cargando"
+          >
+            Vaciar Carrito
+          </button>
+          <button
+            class="btn btn-primary"
+            style="padding: 10px 24px; font-weight: 700;"
+            (click)="procesarOrden()"
+            [disabled]="cargando"
+          >
+            <span *ngIf="cargando">Procesando Orden...</span>
+            <span *ngIf="!cargando">Confirmar y Pagar (&#36;{{ tiendaService.totalCarrito() }})</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

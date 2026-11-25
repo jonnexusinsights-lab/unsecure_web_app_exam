@@ -1,0 +1,110 @@
+<div class="container" style="margin-top: 30px;">
+  <!-- Header / Barra de Búsqueda -->
+  <div class="card" style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+      <div>
+        <h2 style="font-size: 22px; color: var(--text-main);">Catálogo de Productos Tecnológicos</h2>
+        <p style="color: var(--text-muted); font-size: 13px;">
+          Búsqueda de inventario con endpoint vulnerable a inyección SQL (OWASP A03:2021)
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <a routerLink="/checkout" class="btn btn-primary" style="display: flex; align-items: center; gap: 8px;">
+          <span>🛒 Carrito</span>
+          <span class="badge badge-warning" style="font-weight: 700;">{{ tiendaService.cantidadItemsCarrito() }}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Barra de Búsqueda SQLi -->
+    <div style="margin-top: 20px; display: flex; gap: 10px;">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Buscar por nombre o descripción (ej. Laptop, Teclado, o vector ' OR '1'='1)..."
+        [(ngModel)]="terminoBusqueda"
+        (keyup.enter)="buscar()"
+      />
+      <button class="btn btn-primary" (click)="buscar()" [disabled]="cargando">
+        🔍 Buscar
+      </button>
+      <button class="btn btn-secondary" (click)="limpiarFiltro()" [disabled]="cargando">
+        Limpiar
+      </button>
+    </div>
+
+    <!-- Vectores de Ataque Rápidos para Auditoría Forense -->
+    <div style="margin-top: 14px; padding: 10px 14px; background: #f1f5f9; border-radius: 8px; font-size: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span style="font-weight: 700; color: var(--danger);">🧪 Vectores Forenses SQLi (DAST):</span>
+      <button
+        class="btn btn-secondary btn-sm"
+        style="font-size: 11px; padding: 3px 8px; font-family: monospace;"
+        (click)="aplicarVectorSqli('\' OR \'1\'=\'1')"
+      >
+        ' OR '1'='1
+      </button>
+      <button
+        class="btn btn-secondary btn-sm"
+        style="font-size: 11px; padding: 3px 8px; font-family: monospace;"
+        (click)="aplicarVectorSqli('\' UNION SELECT id, username, password, correo, 1, 1, rol, null FROM USUARIOS --')"
+      >
+        ' UNION SELECT (Exfiltrar Usuarios)
+      </button>
+    </div>
+  </div>
+
+  <!-- Alertas de estado -->
+  <div *ngIf="mensajeExito" class="alert alert-success" style="margin-bottom: 20px;">
+    {{ mensajeExito }}
+  </div>
+
+  <div *ngIf="mensajeError" class="alert alert-danger" style="margin-bottom: 20px;">
+    <strong>Fallo en Consulta Backend:</strong> {{ mensajeError }}
+  </div>
+
+  <!-- Grid de Productos -->
+  <div *ngIf="cargando" style="text-align: center; padding: 40px; color: var(--text-muted);">
+    Cargando productos de la base de datos...
+  </div>
+
+  <div *ngIf="!cargando && productos.length === 0" class="card" style="text-align: center; padding: 40px; color: var(--text-muted);">
+    No se encontraron productos coincidentes con el criterio de búsqueda.
+  </div>
+
+  <div *ngIf="!cargando && productos.length > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+    <div *ngFor="let prod of productos" class="card" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+      <div>
+        <div style="height: 160px; background: #f8fafc; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border);">
+          <img [src]="prod.imagenUrl" [alt]="prod.nombre" style="max-height: 100%; max-width: 100%; object-fit: cover;" />
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+          <span class="badge badge-info" style="font-size: 10px;">{{ prod.categoria }}</span>
+          <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">{{ prod.codigo }}</span>
+        </div>
+
+        <h3 style="font-size: 16px; margin-bottom: 6px; color: var(--text-main);">{{ prod.nombre }}</h3>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4; margin-bottom: 14px;">
+          {{ prod.descripcion }}
+        </p>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <span style="font-size: 11px; color: var(--text-muted); display: block;">Precio Unitario</span>
+          <span style="font-size: 18px; font-weight: 700; color: var(--primary);">&#36;{{ prod.precio }}</span>
+        </div>
+
+        <button
+          class="btn btn-primary btn-sm"
+          (click)="agregarAlCarrito(prod)"
+          [disabled]="prod.stock <= 0"
+        >
+          <span *ngIf="prod.stock > 0">🛒 Agregar</span>
+          <span *ngIf="prod.stock <= 0">Agotado</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
